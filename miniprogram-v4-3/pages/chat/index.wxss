@@ -1,0 +1,144 @@
+/* pages/chat/index.wxss */
+
+/* 整体容器：flex列布局，占满全屏 */
+.container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: #f0f0f0;
+  box-sizing: border-box;
+}
+
+/* ── 状态页（加载/无门店/无房间）── */
+/* 只定义一次，无重复 */
+.state-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20rpx;
+  padding: 60rpx;
+}
+.state-icon {
+  width: 120rpx;
+  height: 120rpx;
+  opacity: 0.35;
+}
+.state-text {
+  font-size: 30rpx;
+  color: #999;
+  text-align: center;
+}
+.state-sub {
+  font-size: 24rpx;
+  color: #bbb;
+  text-align: center;
+  margin-top: -8rpx;
+}
+
+/* ── 连接状态条 ── */
+.connect-bar {
+  flex-shrink: 0;
+  text-align: center;
+  padding: 8rpx 0;
+  font-size: 22rpx;
+}
+.bar-connected {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+.bar-connecting {
+  background: #fff3e0;
+  color: #e65100;
+}
+.connect-text {
+  font-size: 22rpx;
+}
+
+/* ── 消息列表 ── */
+.msg-list {
+  flex: 1;
+  overflow: hidden;
+  padding: 0 24rpx;
+}
+
+/* ── 消息行 ── */
+.msg-row {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 28rpx;
+  gap: 16rpx;
+}
+.msg-row-self {
+  flex-direction: row-reverse;
+}
+
+/* ── 头像 ── */
+.msg-avatar {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #ddd;
+}
+
+/* ── 消息气泡 ── */
+.msg-bubble {
+  max-width: 68%;
+  padding: 20rpx 24rpx;
+  border-radius: 20rpx;
+  word-break: break-all;
+}
+.bubble-other {
+  background: #fff;
+  border-top-left-radius: 4rpx;
+}
+.bubble-self {
+  background: #1a5c45;
+  border-top-right-radius: 4rpx;
+}
+.msg-text {
+  font-size: 30rpx;
+  color: #333;
+  line-height: 1.6;
+}
+.bubble-self .msg-text {
+  color: #fff;
+}
+
+/* ── 输入栏 ── */
+.input-bar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  background: #fff;
+  padding: 16rpx 24rpx;
+  padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
+  border-top: 1rpx solid #e8e8e8;
+  gap: 16rpx;
+}
+.msg-input {
+  flex: 1;
+  background: #f5f5f5;
+  border-radius: 50rpx;
+  padding: 16rpx 28rpx;
+  font-size: 30rpx;
+  height: 72rpx;
+  line-height: 40rpx;
+}
+.send-btn {
+  flex-shrink: 0;
+  background: #c8c8c8;
+  color: #fff;
+  border-radius: 50rpx;
+  font-size: 28rpx;
+  height: 72rpx;
+  line-height: 72rpx;
+  padding: 0 32rpx;
+  border: none;
+}
+.send-btn::after { border: none; }
+.send-active {
+  background: #1a5c45;
+}

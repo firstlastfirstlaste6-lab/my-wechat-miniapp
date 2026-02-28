@@ -1,0 +1,110 @@
+<!-- pages/signUp/index.wxml -->
+<view class="container">
+
+  <!-- 顶部Banner -->
+  <view class="top-banner">
+    <image src="/assets/images/signup_banner.png" class="banner-bg" mode="aspectFill" />
+    <view class="banner-content">
+      <text class="banner-title">呼朋唤友</text>
+      <text class="banner-title">一起约</text>
+    </view>
+  </view>
+
+  <!-- 预约表单卡片 -->
+  <view class="form-card">
+
+    <!-- 选择日期 -->
+    <view class="section">
+      <text class="section-title">选择日期</text>
+      <scroll-view scroll-x class="date-scroll">
+        <view class="date-list">
+          <view 
+            class="date-item {{selectedDate === item.value ? 'date-item-active' : ''}}"
+            wx:for="{{dateList}}"
+            wx:key="value"
+            bindtap="selectDate"
+            data-value="{{item.value}}"
+          >
+            <text class="date-week">{{item.week}}</text>
+            <text class="date-day">{{item.day}}</text>
+            <text class="date-month">{{item.month}}</text>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 选择时间槽 -->
+    <view class="section">
+      <text class="section-title">选择时间</text>
+      <view class="time-list" wx:if="{{timeSlots.length > 0}}">
+        <view 
+          class="time-item {{selectedTime === item ? 'time-item-active' : ''}}"
+          wx:for="{{timeSlots}}"
+          wx:key="*this"
+          bindtap="selectTime"
+          data-value="{{item}}"
+        >
+          <text class="time-text">{{item}}</text>
+        </view>
+      </view>
+      <view class="empty-slots" wx:else>
+        <text class="empty-text">暂无可用时间段</text>
+      </view>
+    </view>
+
+    <!-- 选择倍率 -->
+    <view class="section">
+      <text class="section-title">选择倍率</text>
+      <view class="score-list" wx:if="{{rateOptions.length > 0}}">
+        <view 
+          class="score-item {{selectedRate === item ? 'score-item-active' : ''}}"
+          wx:for="{{rateOptions}}"
+          wx:key="*this"
+          bindtap="selectRate"
+          data-value="{{item}}"
+        >
+          <text class="score-text">{{item}}倍</text>
+        </view>
+      </view>
+      <view class="empty-slots" wx:else>
+        <text class="empty-text">暂无可选倍率</text>
+      </view>
+    </view>
+
+    <!-- 备注（可选） -->
+    <view class="section">
+      <text class="section-title">备注（选填）</text>
+      <input 
+        class="remark-input"
+        value="{{remark}}"
+        bindinput="onRemarkInput"
+        placeholder="如有特殊要求可在此填写"
+        placeholder-style="color:#bbb"
+        maxlength="100"
+      />
+    </view>
+
+    <!-- 预约信息确认 -->
+    <view class="confirm-info" wx:if="{{selectedDate && selectedTime && selectedRate}}">
+      <view class="confirm-row">
+        <text class="confirm-label">预约时间</text>
+        <text class="confirm-value highlight">{{selectedDate}} {{selectedTime}}</text>
+      </view>
+      <view class="confirm-row">
+        <text class="confirm-label">携带倍率</text>
+        <text class="confirm-value highlight">{{selectedRate}}倍</text>
+      </view>
+    </view>
+
+    <!-- 提交按钮 -->
+    <button 
+      class="submit-btn {{(!selectedDate || !selectedTime || !selectedRate) ? 'submit-btn-disabled' : ''}}"
+      bindtap="submitReservation"
+      disabled="{{submitting}}"
+    >
+      {{submitting ? '提交中...' : '确认预约'}}
+    </button>
+
+  </view>
+
+</view>

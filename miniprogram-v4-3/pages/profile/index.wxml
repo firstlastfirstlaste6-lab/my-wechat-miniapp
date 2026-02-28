@@ -1,0 +1,152 @@
+<!-- pages/profile/index.wxml -->
+<view class="container">
+
+  <!-- 顶部用户信息区 -->
+  <view class="user-header">
+
+    <!-- 未登录 -->
+    <block wx:if="{{!isLogin}}">
+      <image class="avatar-default" src="/assets/icons/avatar_default.png" mode="aspectFill" />
+      <text class="guest-name">游客</text>
+      <!--
+        微信新版登录方案（基础库2.27.1+）：
+        1. 用户点击头像区域触发 chooseAvatar，获取头像
+        2. 用户在 nickname 输入框填写昵称
+        3. 填写完毕后点击"完成登录"按钮，调用 wx.login 获取code并提交后端
+        旧版 getUserProfile / getUserInfo 均已废弃，新设备不会弹窗
+      -->
+      <view class="avatar-picker-wrap">
+        <button
+          class="avatar-picker"
+          open-type="chooseAvatar"
+          bindchooseavatar="onChooseAvatar"
+        >
+          <image
+            class="avatar-edit"
+            src="{{tempAvatarUrl || '/assets/icons/avatar_default.png'}}"
+            mode="aspectFill"
+          />
+          <text class="avatar-tip">点击设置头像</text>
+        </button>
+      </view>
+      <view class="nickname-wrap">
+        <input
+          class="nickname-input"
+          type="nickname"
+          placeholder="点击填写昵称"
+          placeholder-style="color:#bbb"
+          bindinput="onNicknameInput"
+          value="{{tempNickname}}"
+        />
+      </view>
+      <button class="login-btn" bindtap="submitLogin">完成登录</button>
+      <text class="login-tip">头像和昵称用于预约信息</text>
+    </block>
+
+    <!-- 已登录 -->
+    <block wx:else>
+      <image class="avatar" src="{{userInfo.avatarUrl || '/assets/icons/avatar_default.png'}}" mode="aspectFill" />
+      <text class="user-name">{{userInfo.nickname || '用户'}}</text>
+    </block>
+
+  </view>
+
+  <!-- 功能菜单 -->
+  <view class="menu-card">
+    <view class="menu-item" bindtap="goMyReservation">
+      <image src="/assets/icons/reservation.png" class="menu-icon" />
+      <text class="menu-text">我的预约</text>
+      <image src="/assets/icons/arrow.png" class="menu-arrow" />
+    </view>
+    <view class="menu-divider" />
+    <view class="menu-item" bindtap="goReservationHistory">
+      <image src="/assets/icons/history.png" class="menu-icon" />
+      <text class="menu-text">全部记录</text>
+      <image src="/assets/icons/arrow.png" class="menu-arrow" />
+    </view>
+  </view>
+
+  <!-- 退出登录 -->
+  <view class="logout-card" wx:if="{{isLogin}}">
+    <view class="menu-item" bindtap="logout">
+      <text class="logout-text">退出登录</text>
+    </view>
+  </view>
+
+  <!-- 预约列表 -->
+  <view class="reservation-section" wx:if="{{isLogin}}">
+    <view class="section-header">
+      <text class="section-title">{{showHistory ? '全部预约记录' : '当前预约'}}</text>
+    </view>
+
+    <view class="empty-tip" wx:if="{{reservations.length === 0}}">
+      <text class="empty-text">{{showHistory ? '暂无预约记录' : '暂无进行中的预约'}}</text>
+    </view>
+
+    <view
+      class="reservation-card"
+      wx:for="{{reservations}}"
+      wx:key="id"
+    >
+      <!-- 进度步骤条（仅活跃预约） -->
+      <view class="progress-bar" wx:if="{{item.status === 1 || item.status === 2}}">
+        <view class="progress-step step-done">
+          <view class="step-dot step-dot-done">
+            <text class="step-icon">📋</text>
+          </view>
+          <text class="step-label">已提交</text>
+        </view>
+        <view class="progress-line {{item.status >= 2 ? 'line-done' : ''}}" />
+        <view class="progress-step {{item.status >= 2 ? 'step-done' : ''}}">
+          <view class="step-dot {{item.status >= 2 ? 'step-dot-done' : ''}}">
+            <text class="step-icon">✅</text>
+          </view>
+          <text class="step-label">已确认</text>
+        </view>
+      </view>
+
+      <!-- 预约详情 -->
+      <!-- 字段来自后端 ReservationVO: id, rate, remark, startTime, status, createDate -->
+      <view class="reservation-detail">
+        <view class="detail-row">
+          <text class="detail-label">预约时间</text>
+          <text class="detail-value time-val">{{item.startTime}}</text>
+        </view>
+        <view class="detail-row" wx:if="{{item.rate}}">
+          <text class="detail-label">倍率</text>
+          <text class="detail-value">{{item.rate}}倍</text>
+        </view>
+        <view class="detail-row" wx:if="{{item.remark}}">
+          <text class="detail-label">备注</text>
+          <text class="detail-value">{{item.remark}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">状态</text>
+          <text class="detail-value status-{{item.status}}">{{item.statusText}}</text>
+        </view>
+        <view class="detail-row" wx:if="{{item.createDate}}">
+          <text class="detail-label">提交时间</text>
+          <text class="detail-value sub-val">{{item.createDate}}</text>
+        </view>
+      </view>
+
+      <!-- 状态提示条 -->
+      <view class="status-tip tip-confirmed" wx:if="{{item.status === 2}}">
+        <text class="tip-text">✓ 已安排成功，请准时参加</text>
+      </view>
+      <view class="status-tip tip-wait" wx:elif="{{item.status === 1}}">
+        <text class="tip-text">⏳ 正在为您安排房间，请稍候...</text>
+      </view>
+
+      <!-- 取消预约按钮（仅 status=1 可取消，后端也有校验） -->
+      <button
+        class="cancel-btn"
+        wx:if="{{item.canCancel}}"
+        bindtap="cancelReservation"
+        data-id="{{item.id}}"
+      >取消预约</button>
+
+    </view>
+  </view>
+
+</view>

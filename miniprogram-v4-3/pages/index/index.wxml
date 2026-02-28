@@ -1,0 +1,51 @@
+<!-- pages/index/index.wxml -->
+<view class="container">
+
+  <!-- 顶部门店图片 -->
+  <view class="store-banner">
+    <image 
+      class="banner-img" 
+      src="{{storeInfo.photo || '/assets/images/default_store.png'}}" 
+      mode="aspectFill"
+    />
+    <view class="banner-overlay">
+      <text class="store-name">{{storeInfo.storeName || '门店安心约局'}}</text>
+    </view>
+  </view>
+
+  <!-- 功能入口 -->
+  <view class="action-grid">
+    <view class="action-item" bindtap="goSignUp">
+      <view class="action-icon">
+        <image src="/assets/icons/group.png" class="icon-img" />
+      </view>
+      <text class="action-text">约局</text>
+    </view>
+    <view class="action-item" bindtap="goChat">
+      <view class="action-icon">
+        <image src="/assets/icons/service.png" class="icon-img" />
+      </view>
+      <text class="action-text">服务</text>
+    </view>
+  </view>
+
+  <!-- 门店信息 -->
+  <view class="store-info-card" wx:if="{{storeInfo.address}}">
+    <image class="store-thumb" src="{{storeInfo.photo || '/assets/images/default_store.png'}}" mode="aspectFill" />
+    <view class="store-detail">
+      <text class="store-detail-name">{{storeInfo.storeName}}</text>
+      <text class="store-detail-addr">{{storeInfo.address}}</text>
+    </view>
+    <view class="nav-btn" bindtap="openNavigation">
+      <image src="/assets/icons/nav.png" class="nav-icon" />
+      <text class="nav-text">导航</text>
+    </view>
+  </view>
+
+  <!-- 无门店提示 -->
+  <view class="no-store-tip" wx:if="{{!storeId}}">
+    <image src="/assets/icons/scan.png" class="scan-icon" />
+    <text class="scan-tip">请扫描门店二维码进入</text>
+  </view>
+
+</view>

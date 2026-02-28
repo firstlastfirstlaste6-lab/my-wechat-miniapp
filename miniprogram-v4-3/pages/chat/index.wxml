@@ -1,0 +1,58 @@
+<!-- pages/chat/index.wxml -->
+<view class="container">
+
+  <!-- 1. 加载中 -->
+  <view class="state-view" wx:if="{{loading}}">
+    <text class="state-text">加载中...</text>
+  </view>
+
+  <!-- 2. 未扫码 -->
+  <view class="state-view" wx:elif="{{noStoreTip}}">
+    <image src="/assets/icons/scan.png" class="state-icon" mode="aspectFit" />
+    <text class="state-text">请先扫码进入门店</text>
+  </view>
+
+  <!-- 3. 获取不到roomId -->
+  <view class="state-view" wx:elif="{{noRoomTip}}">
+    <image src="/assets/icons/service.png" class="state-icon" mode="aspectFit" />
+    <text class="state-text">暂时无法连接客服</text>
+    <text class="state-sub">如需帮助请联系门店工作人员</text>
+  </view>
+
+  <!-- 4. 正常聊天界面 -->
+  <block wx:else>
+
+    <!-- 连接状态条 -->
+    <view class="connect-bar {{wsConnected ? 'bar-connected' : 'bar-connecting'}}">
+      <text class="connect-text">{{wsConnected ? '✓ 客服在线' : '连接中...'}}</text>
+    </view>
+
+    <!-- 消息列表 -->
+    <scroll-view scroll-y class="msg-list" scroll-into-view="{{scrollId}}" scroll-with-animation="{{true}}">
+      <view style="height:16rpx" />
+
+      <view wx:for="{{messages}}" wx:key="id" class="msg-row {{item.isSelf ? 'msg-row-self' : 'msg-row-other'}}" id="msg-{{item.id}}">
+
+        <!-- 自己的头像（右侧） -->
+        <image wx:if="{{item.isSelf}}" class="msg-avatar" src="{{userInfo.avatarUrl || '/assets/icons/avatar_default.png'}}" mode="aspectFill" />
+        <!-- 客服头像（左侧） -->
+        <image wx:else class="msg-avatar" src="/assets/icons/service_avatar.png" mode="aspectFill" />
+
+        <!-- 消息气泡 -->
+        <view class="msg-bubble {{item.isSelf ? 'bubble-self' : 'bubble-other'}}">
+          <text class="msg-text">{{item.content}}</text>
+        </view>
+
+      </view>
+
+      <view id="msg-bottom" style="height:16rpx" />
+    </scroll-view>
+
+    <!-- 输入栏 -->
+    <view class="input-bar">
+      <input class="msg-input" value="{{inputText}}" bindinput="onInput" placeholder="输入消息..." placeholder-style="color:#bbb;font-size:28rpx" confirm-type="send" bindconfirm="sendMessage" adjust-position="{{true}}" cursor-spacing="16" />
+      <button class="send-btn {{inputText ? 'send-active' : ''}}" bindtap="sendMessage" disabled="{{!inputText}}">发送</button>
+    </view>
+
+  </block>
+</view>
